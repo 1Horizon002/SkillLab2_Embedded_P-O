@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel Edge Console</title>
+    <style>
+        /* Base Professional Dark Theme */
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        /* Grid Layout for the Dashboard Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        .card {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid #333;
+        }
+
+        /* Typography */
+        .card h2 { margin-top: 0; color: #888; font-size: 1.2rem; }
+        .data-value { font-size: 2.5rem; font-weight: bold; margin: 15px 0; }
+        .status-text { font-size: 1.2rem; }
+
+        /* Status Colors */
+        .safe { color: #00e676; }
+        .danger { color: #ff1744; }
+        .occupied { background-color: #ff1744 !important; color: white; }
+        .empty { background-color: #00e676 !important; color: black; }
+
+        /* Hazard Mode Animation */
+        @keyframes flashRed {
+            0% { background-color: #121212; }
+            50% { background-color: #4a0000; }
+            100% { background-color: #121212; }
+        }
+        .hazard-mode {
+            animation: flashRed 1.5s infinite;
+        }
+
+        /* Banner for emergencies */
+        #alert-banner {
+            display: none;
+            background-color: #ff1744;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="alert-banner">CRITICAL HAZARD: TOXIC GAS DETECTED. SYSTEM LOCKED.</div>
+
+    <h1>SENTINEL EDGE CONSOLE</h1>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <h2>AIR QUALITY (MQ135)</h2>
+            <div id="gas-val" class="data-value safe">-- PPM</div>
+            <div id="gas-status" class="status-text safe">System Normal</div>
+        </div>
+
+        <div class="card">
+            <h2>LAST SCANNED PLATE</h2>
+            <div id="plate-val" class="data-value">WAITING...</div>
+            <div id="gate-status" class="status-text safe">Gate Secured</div>
+        </div>
+
+        <div class="card" id="slot1-card">
+            <h2>PARKING SLOT 1</h2>
+            <div id="slot1-status" class="data-value">UNKNOWN</div>
+        </div>
+
+        <div class="card" id="slot2-card">
+            <h2>PARKING SLOT 2</h2>
+            <div id="slot2-status" class="data-value">UNKNOWN</div>
+        </div>
+    </div>
+
+    <script>
+        // The Engine: Fetches JSON data from your Python script every 1000ms
+        function updateDashboard() {
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    
+                    // 1. Update Vision Data
+                    document.getElementById('plate-val').innerText = data.last_plate;
+                    document.getElementById('gate-status').innerText = data.gate_open ? "GATE OPEN" : "GATE SECURED";
+                    document.getElementById('gate-status').className = data.gate_open ? "status-text danger" : "status-text safe";
+
+                    // 2. Update Slot 1
+                    const slot1 = document.getElementById('slot1-card');
+                    const slot1Status = document.getElementById('slot1-status');
+                    if (data.slot1_occupied) {
+                        slot1.className = "card occupied";
+                        slot1Status.innerText = "FULL";
+                    } else {
+                        slot1.className = "card empty";
+                        slot1Status.innerText = "EMPTY";
+                    }
+
+                    // 3. Update Slot 2
+                    const slot2 = document.getElementById('slot2-card');
+                    const slot2Status = document.getElementById('slot2-status');
+                    if (data.slot2_occupied) {
+                        slot2.className = "card occupied";
+                        slot2Status.innerText = "FULL";
+                    } else {
+                        slot2.className = "card empty";
+                        slot2Status.innerText = "EMPTY";
+                    }
+
+                    // 4. Update Air Quality & Hazard Lockout
+                    const gasVal = document.getElementById('gas-val');
+                    const gasStatus = document.getElementById('gas-status');
+                    gasVal.innerText = data.gas_ppm + " PPM";
+
+                    if (data.hazard_lockout) {
+                        // Trigger Red Alert Mode
+                        document.body.className = "hazard-mode";
+                        document.getElementById('alert-banner').style.display = "block";
+                        gasVal.className = "data-value danger";
+                        gasStatus.innerText = "LOCKDOWN ACTIVE";
+                        gasStatus.className = "status-text danger";
+                    } else {
+                        // Normal Safe Mode
+                        document.body.className = "";
+                        document.getElementById('alert-banner').style.display = "none";
+                        gasVal.className = "data-value safe";
+                        gasStatus.innerText = "System Normal";
+                        gasStatus.className = "status-text safe";
+                    }
+                })
+                .catch(error => console.error('API Connection Lost:', error));
+        }
+
+        // Start the loop immediately
+        setInterval(updateDashboard, 1000);
+        updateDashboard(); // Run once instantly on load
+    </script>
+</body>
+</html>
