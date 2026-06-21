@@ -55,20 +55,22 @@ By the final review, this README should clearly show:
 
 # 1. Team Identity
 
-## 1.1 Studio / Group Name
+## 1.1 TeamApex
 
 `Project^2`
 
 ## 1.2 Team Members
 
-| Name                  | Primary Role                    | Secondary Role   | Strengths Brought to the Project |
-| --------------        | ------------------------------- | --------------   | -------------------------------- |
-| `Mrugendra Vasmatkar` | `[Electronics / Coding / App ]` | `Documentation`  | `Documentation, Gift of Gab `|
-| `Jyoti Bagate`        | `[Electronics / Fabrication]`   | `[Coding]`       | `Material Handling, Hardware`    |
+| Name                  | Primary Role                     | Secondary Role   | Strengths Brought to the Project |
+| --------------        | -------------------------------  | --------------   | -------------------------------- |
+| `Dadasaheb Khaire`    | `[Electronics / Coding / leader]` | `[Hardware]`     | ` Leadership / core brain logic of RPi `    |
+| `Vedant Jagdale`        | `[Electronics / Hardware]`       | `[Software / Documentation]`       | ` Hardware Calibration and Testing / Material Handeling`    |
+| `Swayam Desai`      | `[Electronics / Hardware  ]` | `[Documentation]`  | `Hardware Calibration and Testing `|
+| `Sarthak Kadam`       | `[Electronics / Coding / Software ]`   | `[Documentation]`       | `UI & Dashboard`    |
 
 ## 1.3 Project Title
 
-`"Project Project"`
+`"Smart Parking System "`
 
 `(because Project-or)`
 
@@ -76,7 +78,7 @@ By the final review, this README should clearly show:
 
 ## 1.4 One-Line Pitch
 
-`A projected, fully customizable time portal where engineering education is done through PUBG battlefield in the comfort of our home`
+`An automated, sensor-driven parking ecosystem that manages vehicle entry, stall occupancy, and environmental safety in real-time`
 
 ## 1.5 Expanded Project Idea
 
@@ -87,7 +89,9 @@ In 1–2 paragraphs, explain:
 - what technologies are involved.
 
 **Response:**  
-`A projected and fully customizable time portal can transform engineering education into an immersive PUBG-style battlefield experience from the comfort of home. In this environment, students can learn engineering concepts by entering a virtual battlefield where challenges, obstacles, and missions are designed around real technical problems. Instead of passively studying theory, learners actively apply concepts such as electronics, coding, sensors, robotics, mechanics, and system design to complete missions, solve problems, and progress through different levels. This approach makes engineering education more interactive, engaging, and practical by combining gaming, simulation, and hands-on problem-solving in a familiar and exciting format.`
+`Apex-Park is an intelligent parking management system powered by Raspberry Pi that focuses on automated access and environmental safety. It uses an IR sensor to trigger a Servo-controlled gate and an Ultrasonic sensor to monitor stall occupancy in real-time.
+
+The project’s unique "twist" is its proactive safety layer: an MQ-135 sensor specifically calibrated to detect hazardous gas leakages or excessive exhaust from vehicles. This allows the system to identify potential fire risks or toxic build-up early, enabling it to lock entry or trigger alerts to prevent future safety incidents within the facility`
 
 ---
 
@@ -108,7 +112,7 @@ List what inspired the project.
 What makes your project original?
 
 **Response:**  
-
+`While most smart parking systems only focus on finding empty spots, ours acts as an early-warning safety system. By integrating the MQ-135, we monitor the "health" of the air. If a vehicle is leaking gas or emitting dangerous fumes, the system identifies the threat immediately, preventing the vehicle from entering deeper into the structure or alerting the owner to avoid a fire or health hazard.`
 
 ---
 
@@ -118,11 +122,15 @@ What makes your project original?
 
 Describe exactly how a user will use the project.Make it a story
 **Response:**  
+`The Story of a Safe Arrival
 
+The journey begins as Alex drives toward the entrance of the Apex-Park facility. As the car reaches the gate, an IR sensor detects the physical presence of the vehicle. Instantly, the Raspberry Pi processes this signal and triggers the Servo motor, which smoothly lifts the barrier arm, welcoming Alex inside.
+
+Once through the gate, Alex looks for a spot. Inside the parking bay, an Ultrasonic sensor is mounted at the rear. As Alex backs into the space, the sensor calculates the decreasing distance in real-time. On the digital dashboard, the stall status flips from a green "Available" to a red "Occupied," confirming a successful park.
+
+The true "twist" occurs while the car is stationary. The MQ-135 sensor constantly "sniffs" the air around the stall. If Alex’s vehicle has an undiagnosed fuel leak or is emitting excessive carbon monoxide, the sensor detects the chemical spike immediately. Instead of a potential fire or health hazard going unnoticed, the Raspberry Pi triggers an early protection alert on the system monitor, allowing the facility manager to intervene before a dangerous event can unfold. Alex can leave the car knowing that the environment is being actively monitored for hidden mechanical threats.`
                                                   |
-
-
-
+                                                  
 ---
 
 # 4. Definition of Success
@@ -136,12 +144,34 @@ Describe exactly how a user will use the project.Make it a story
 What is the smallest version of this project that still delivers the core experience?
 
 **Response:**  
+` The Minimum Usable Version (MUV) of this project consists of the core loop: detection, gate interaction, and basic environmental safety.
 
+The MUV includes:
+
+Gate Control: A single IR sensor that, when triggered, rotates the Servo motor to 90° and back to 0° after a delay to simulate vehicle entry.
+
+Occupancy Monitoring: One Ultrasonic sensor calibrated to a specific distance (e.g., <10cm) that outputs a "Spot Occupied" message to the Serial Monitor or a simple UI.
+
+Safety Trigger: The MQ-135 sensor reading analog values continuously, with a hardcoded threshold that prints a "WARNING: GAS LEAK" alert if high levels of exhaust or fuel vapors are detected.
+
+Processing: A Raspberry Pi running a single Python script that polls these three sensors and controls the servo via PWM.
+
+This version proves the hardware integration and the "Early Protection" twist works before scaling up to multiple parking stalls or a complex web dashboard.`
 
 ## 4.3 Stretch Features
 
 What features are nice to have but not essential?
+`ANPR (Automatic Number Plate Recognition): Integrating a camera module with OpenCV to read and log license plates upon entry for enhanced security.
 
+Dynamic LED Guidance: Adding RGB LEDs to each stall that change from Green to Red based on the Ultrasonic sensor readings, providing immediate visual cues to drivers.
+
+Web-Based Dashboard: A real-time, remote UI accessible via a smartphone or laptop that shows the live status of the parking lot and air quality graphs.
+
+Automated Exhaust Fans: Connecting a relay-controlled fan that automatically turns on if the MQ-135 detects gas levels above a certain threshold to actively clear the air.
+
+SMS/Telegram Alerts: An emergency notification system that sends a text message to the owner or facility manager if the MQ-135 detects a major gas leak or fire risk.
+
+Variable Pricing Logic: Software that calculates parking fees based on the duration the Ultrasonic sensor has been triggered, simulating a commercial billing system.`
 
 ---
 
@@ -188,11 +218,29 @@ Include:
 - app interaction if any.
 
 **Response:**  
+`The Apex-Park system functions as an autonomous guardian for parking environments, balancing entry management with active environmental monitoring.
+
+Input: The system constantly monitors three data streams: physical proximity via the IR sensor at the gate, distance measurements from the Ultrasonic sensor in the parking stall, and chemical air composition via the MQ-135 sensor.
+
+Processing: A Raspberry Pi acts as the central brain. It runs a Python-based logic loop that evaluates sensor data against predefined safety thresholds. For example, it decides whether to open the gate or trigger an emergency alert based on the gas levels detected.
+
+Output: The system provides physical and digital feedback. Physically, it actuates the Servo motor to move the barrier arm. Digitally, it outputs status updates and safety warnings to a monitoring dashboard.
+
+Physical Structure: The setup consists of a miniature parking bay and entry gate. The sensors are strategically mounted: the IR sensor at the entrance, the Ultrasonic sensor at the rear of the stall, and the MQ-135 positioned to capture ambient air near the vehicle’s exhaust area.
+
+App Interaction: The system connects to a local web dashboard that displays real-time "Occupied/Vacant" status and a live "Air Safety Index." If a gas leak is detected, a high-priority alert is pushed to the interface to notify the operator immediately.`
 
 ## 5.3 Input / Output Map
 
-| System Part                              | Type            | What It Does                                                               |
-
+| System Part          | Type                 | What It Does                                                                      |
+| Raspberry Pi 4b      | Main controller      | Processes sensor data, runs Python logic, and manages all I/O operations.         |
+| IR Sensor            | Input (Digital)      | Detects vehicle arrival at the entry point to trigger the gate mechanism.         |
+| Ultrasonic Sensor    | Input (Analog/Pulse) | Measures distance to detect if a vehicle is parked in the assigned stall          |
+| MQ-135 Sensor        | Input (Analog)       | Monitors air quality and detects gas leaks or hazardous exhaust fumes.            |
+| Servo Motor          | Output (PWM)         | Physically moves the barrier arm to open or close the parking gate.               |
+| LED Indicators       | Output (Digital)     | Provides visual feedback (e.g., Green for safe/available, Red for occupied/danger)|
+| Buzzer/Alarm         |  Output (Digital)    | Sounds an audible alert if the MQ-135 detects a dangerous gas leakage.            |
+| LCD / Dashboard      | Output (UI)          | Displays real-time status of stall occupancy and environmental safety levels.     |
 
 ---
 
@@ -244,13 +292,15 @@ Add a sketch with labels showing:
 
 | Component                 | Quantity | Purpose                               |
 | ------------------------- | --------:| ------------------------------------- |
-| `[Raspi/FPGA]`                 | `1`      | `[Main controller]`                   |
-| `[L298N Motor Driver]`    | `1`      | `[Control Motors]`                    |
-| `[BO Motors]`             | `2`      | `[Rotate wheels]`                     |
-| `[Buck Converter]`        | `1`      | `[Power ESP32]`                       |
-| `[Li Ion Battery Pack]`   | `2`      | `[Power]`                             |
-| `[Projector]`             | `1`      | `[Display obstacles]`                 |
-| `Camera (Webcam / Phone)` | `1`      | `[Tracks car position using markers]` |
+| `Raspberry Pi 4b`      |  `1`      | 
+| `IR Sensor  `          |  `1`      | 
+| `Ultrasonic Sensor  `  |  `1`      | 
+| `MQ-135 Sensor     `   |  `1`      | 
+| `Servo Motor      `    | `1`       | 
+| `LED Indicators  `     |  `1`      | 
+| `Buzzer/Alarm   `      |  `1`      | 
+| `LCD / Dashboard`      | `1`      | 
+ | `1`      | `[Tracks car position using markers]` |
 
 ## 7.2 Wiring Plan
 
